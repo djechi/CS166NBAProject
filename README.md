@@ -17,8 +17,8 @@ Fantasy NBA project using 2024-25 NBA data and synthetic fantasy-league data.
 The database is PostgreSQL, hosted on Neon.
 
 1. Install the PostgreSQL client so `psql` is available.
-2. Replace the host, database name, and role in this command, then enter the password when prompted. The password is shared privately.
+2. Replace the host, database name, and role in this command, then enter the password when prompted.
 
 ```bash
-psql "host=<direct-host> port=5432 dbname=<dbname> user=<role> sslmode=require" -W
+psql "postgresql://<role>@<direct-host>/<dbname>?sslmode=require" -W
 ```
