@@ -4,8 +4,21 @@ Fantasy NBA project using 2024-25 NBA data and synthetic fantasy-league data.
 
 ## Database schema
 
-[`schema.sql`](./schema.sql) defines the project schema with PostgreSQL `snake_case`
-table and column names.
+[`schema.sql`](./schema.sql) is a reference copy of the project schema, using PostgreSQL `snake_case` table and column names. 
+- The NBA tables were from the balldontlie.io API. The fantasy tables were added on top of them.
 
-The existing database is migrated in place by the Spring application using Flyway.
-Those migrations preserve the imported NBA data and add the fantasy tables.
+## Data sources
+
+- NBA data: 2024-25 season, retrieved from the balldontlie.io API.
+- Fantasy data (users, leagues, teams, roster slots, transactions): synthetic.
+
+## Connect to the database
+
+The database is PostgreSQL, hosted on Neon.
+
+1. Install the PostgreSQL client so `psql` is available.
+2. Replace the host, database name, and role in this command, then enter the password when prompted. The password is shared privately.
+
+```bash
+psql "host=<direct-host> port=5432 dbname=<dbname> user=<role> sslmode=require" -W
+```
