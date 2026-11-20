@@ -12,6 +12,11 @@ Fantasy NBA project using 2024-25 NBA data and synthetic fantasy-league data.
 - NBA data: 2024-25 season, retrieved from the balldontlie.io API.
 - Fantasy data (users, leagues, teams, roster slots, transactions): synthetic.
 
+## Fantasy sample data
+
+[`fantasy_sample_data.sql`](./fantasy_sample_data.sql) inserts a small, synthetic fantasy league for demonstration. Run it after creating the schema and loading NBA player data;
+it requires at least three players and is safe to rerun.
+
 ## Connect to the database
 
 The database is PostgreSQL, hosted on Neon.
