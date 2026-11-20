@@ -27,3 +27,10 @@ The database is PostgreSQL, hosted on Neon.
 ```bash
 psql "postgresql://<role>@<direct-host>/<dbname>?sslmode=require" -W
 ```
+
+## Load the supplied sample data
+
+`nba_sample_data.sql` contains NBA records originally retrieved from the
+BALLDONTLIE API (https://balldontlie.io), exported from the project database.
+No API key or API access is needed to load these records. The fantasy data is synthetic.
+
