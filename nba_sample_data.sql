@@ -48138,22 +48138,19 @@ INSERT INTO public.player_game_stat (assists, blocks, def_rebs, fga, fgm, off_re
 -- Name: games_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.games_id_seq', 1321, true);
-
+SELECT pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.game', 'game_id'), 1321, true);
 
 --
 -- Name: players_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.players_id_seq', 587, true);
-
+SELECT pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.player', 'player_id'), 587, true);
 
 --
 -- Name: teams_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.teams_id_seq', 30, true);
-
+SELECT pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.nba_team', 'nba_team_id'), 30, true);
 
 --
 -- PostgreSQL database dump complete
