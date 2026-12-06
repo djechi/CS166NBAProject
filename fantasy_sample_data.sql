@@ -1,11 +1,11 @@
 -- Small synthetic fantasy dataset. Run after schema.sql and after loading NBA players.
--- The script uses the first three player IDs already in the player table.
+-- The script uses the first 11 player IDs already in the player table.
 BEGIN;
 
 DO $check_players$
 BEGIN
-    IF (SELECT COUNT(*) FROM public.player) < 3 THEN
-        RAISE EXCEPTION 'Load at least three NBA players before running fantasy_sample_data.sql';
+    IF (SELECT COUNT(*) FROM public.player) < 11 THEN
+        RAISE EXCEPTION 'Load at least 11 NBA players before running fantasy_sample_data.sql';
     END IF;
 END
 $check_players$;
@@ -14,7 +14,8 @@ INSERT INTO public.app_user (username, email)
 VALUES
     ('demo_commissioner', 'commissioner@example.test'),
     ('demo_alex', 'alex@example.test'),
-    ('demo_jamie', 'jamie@example.test')
+    ('demo_jamie', 'jamie@example.test'),
+    ('demo_taylor', 'taylor@example.test')
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO public.league (name, season, max_roster_size, commissioner_id)
@@ -33,7 +34,8 @@ FROM (
     VALUES
         ('Demo Team Alpha', 'demo_commissioner'),
         ('Demo Team Beta', 'demo_alex'),
-        ('Demo Team Gamma', 'demo_jamie')
+        ('Demo Team Gamma', 'demo_jamie'),
+        ('Demo Team Delta', 'demo_taylor')
 ) AS demo (team_name, owner_username)
 JOIN public.app_user AS u ON u.username = demo.owner_username
 JOIN public.league AS l ON l.name = 'CS166 Demo League' AND l.season = 2024
@@ -49,18 +51,25 @@ WITH sample_players AS (
         SELECT player_id
         FROM public.player
         ORDER BY player_id
-        LIMIT 3
+        LIMIT 11
     ) AS selected_players
 ),
 sample_slots AS (
     SELECT *
     FROM (
         VALUES
-            ('Demo Team Alpha', 1, DATE '2024-10-22', NULL::date),
-            ('Demo Team Alpha', 2, DATE '2024-10-22', DATE '2025-01-15'),
-            ('Demo Team Beta',  2, DATE '2024-10-22', NULL::date),
-            ('Demo Team Beta',  3, DATE '2024-10-23', NULL::date),
-            ('Demo Team Gamma', 3, DATE '2024-10-23', NULL::date)
+            ('Demo Team Alpha', 1,  DATE '2024-10-22', NULL::date),
+            ('Demo Team Alpha', 2,  DATE '2024-10-22', DATE '2025-01-15'),
+            ('Demo Team Alpha', 4,  DATE '2024-10-22', NULL::date),
+            ('Demo Team Alpha', 5,  DATE '2024-10-22', NULL::date),
+            ('Demo Team Beta',  2,  DATE '2025-01-16', NULL::date),
+            ('Demo Team Beta',  3,  DATE '2024-10-23', NULL::date),
+            ('Demo Team Beta',  6,  DATE '2024-10-23', NULL::date),
+            ('Demo Team Beta',  7,  DATE '2024-10-23', NULL::date),
+            ('Demo Team Beta',  8,  DATE '2024-10-23', NULL::date),
+            ('Demo Team Gamma', 9,  DATE '2024-10-23', NULL::date),
+            ('Demo Team Gamma', 10, DATE '2024-10-23', NULL::date),
+            ('Demo Team Gamma', 11, DATE '2024-10-24', NULL::date)
     ) AS slots (team_name, sample_number, date_added, date_dropped)
 )
 INSERT INTO public.roster_slot (team_id, player_id, date_added, date_dropped)
@@ -84,19 +93,26 @@ WITH sample_players AS (
         SELECT player_id
         FROM public.player
         ORDER BY player_id
-        LIMIT 3
+        LIMIT 11
     ) AS selected_players
 ),
 sample_transactions AS (
     SELECT *
     FROM (
         VALUES
-            ('Demo Team Alpha', 1, 'add', TIMESTAMP '2024-10-22 12:00:00'),
-            ('Demo Team Alpha', 2, 'add', TIMESTAMP '2024-10-22 12:05:00'),
-            ('Demo Team Alpha', 2, 'drop', TIMESTAMP '2025-01-15 12:00:00'),
-            ('Demo Team Beta',  2, 'add', TIMESTAMP '2024-10-22 12:00:00'),
-            ('Demo Team Beta',  3, 'add', TIMESTAMP '2024-10-23 12:00:00'),
-            ('Demo Team Gamma', 3, 'add', TIMESTAMP '2024-10-23 12:00:00')
+            ('Demo Team Alpha', 1,  'add',  TIMESTAMP '2024-10-22 12:00:00'),
+            ('Demo Team Alpha', 2,  'add',  TIMESTAMP '2024-10-22 12:05:00'),
+            ('Demo Team Alpha', 4,  'add',  TIMESTAMP '2024-10-22 12:10:00'),
+            ('Demo Team Alpha', 5,  'add',  TIMESTAMP '2024-10-22 12:15:00'),
+            ('Demo Team Alpha', 2,  'drop', TIMESTAMP '2025-01-15 12:00:00'),
+            ('Demo Team Beta',  2,  'add',  TIMESTAMP '2025-01-16 12:00:00'),
+            ('Demo Team Beta',  3,  'add',  TIMESTAMP '2024-10-23 12:00:00'),
+            ('Demo Team Beta',  6,  'add',  TIMESTAMP '2024-10-23 12:05:00'),
+            ('Demo Team Beta',  7,  'add',  TIMESTAMP '2024-10-23 12:10:00'),
+            ('Demo Team Beta',  8,  'add',  TIMESTAMP '2024-10-23 12:15:00'),
+            ('Demo Team Gamma', 9,  'add',  TIMESTAMP '2024-10-23 12:00:00'),
+            ('Demo Team Gamma', 10, 'add',  TIMESTAMP '2024-10-23 12:05:00'),
+            ('Demo Team Gamma', 11, 'add',  TIMESTAMP '2024-10-24 12:00:00')
     ) AS transactions (team_name, sample_number, type, transaction_date)
 )
 INSERT INTO public.player_transaction (team_id, player_id, type, transaction_date)
