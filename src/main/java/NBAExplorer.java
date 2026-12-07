@@ -101,16 +101,30 @@ public class NBAExplorer {
         return entities.get(choice - 1);
     }
 
+    private boolean showAvailableRecords(Connection db, Catalog.Entity entity) throws SQLException {
+        if (!List.of("app_user", "league", "fantasy_team", "nba_team").contains(entity.table)) {
+            return false;
+        }
+        System.out.println("Available " + entity.label.toLowerCase() + ":");
+        printRows(Database.query(db, entity.select() + " ORDER BY e." + entity.keys.get(0)));
+        return true;
+    }
+
     private void searchRecords(Connection db) throws IOException, SQLException {
         Catalog.Entity entity = chooseEntity(false);
         if (entity == null) {
             return;
         }
-        String term = readLine("Search text (blank lists records; % and _ are wildcards): ");
+        boolean listed = showAvailableRecords(db, entity);
+        String term = readLine(listed
+                ? "Enter a name to search (press Enter to return): "
+                : "Search by name or related details (press Enter to list records): ");
+        if (listed && term.isEmpty()) {
+            return;
+        }
         String sql = entity.select() + " WHERE " + entity.search + " ILIKE ? ORDER BY e."
-                + entity.keys.get(0) + " LIMIT 100";
+                + entity.keys.get(0);
         printRows(Database.query(db, sql, "%" + term + "%"));
-        System.out.println("At most 100 matches are shown. Narrow your search if needed.");
     }
 
     private void saveRecord(Connection db, boolean editing) throws IOException, SQLException {
@@ -121,6 +135,7 @@ public class NBAExplorer {
         Object[] keys = null;
         Object[] original = null;
         if (editing) {
+            showAvailableRecords(db, entity);
             keys = readKeys(entity);
             Database.Rows found = Database.query(db, "SELECT * FROM " + entity.table
                     + " WHERE " + entity.where(), keys);
@@ -140,7 +155,7 @@ public class NBAExplorer {
             }
         }
 
-        System.out.println("Use Search records to find foreign-key IDs. Required fields have *.");
+        System.out.println("Enter IDs from the displayed lists. Required fields have *.");
         System.out.println("Enter /cancel to cancel. Use /null to clear an optional field.");
         if (editing) {
             System.out.println("Press Enter to keep the displayed value.");
@@ -155,8 +170,13 @@ public class NBAExplorer {
                 values.put(field.column, original[i]);
                 continue;
             }
+            if (Catalog.USERS.equals(field.lookup) || Catalog.LEAGUES.equals(field.lookup)
+                    || Catalog.TEAMS.equals(field.lookup)) {
+                printRows(Database.query(db, field.lookup));
+            }
             while (true) {
-                String prompt = field.label + (field.required ? " *" : "");
+                String prompt = field.label + (field.lookup != null ? " ID" : "")
+                        + (field.required ? " *" : "");
                 if (editing) {
                     prompt += " [" + cell(original[i]) + "]";
                 }
@@ -195,6 +215,7 @@ public class NBAExplorer {
         if (entity == null) {
             return;
         }
+        showAvailableRecords(db, entity);
         Object[] keys = readKeys(entity);
         Database.Rows found = Database.query(db, "SELECT * FROM " + entity.table
                 + " WHERE " + entity.where(), keys);
