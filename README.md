@@ -34,3 +34,16 @@ psql "postgresql://<role>@<direct-host>/<dbname>?sslmode=require" -W
 BALLDONTLIE API (https://balldontlie.io), exported from the project database.
 No API key or API access is needed to load these records. The fantasy data is synthetic.
 
+## Run the application
+
+The application uses a Java text interface and JDBC to connect to PostgreSQL.
+
+1. Install JDK 17 or later and Maven.
+2. Copy `.env.example` to `.env` if it does not already exist, then fill in your database connection details.
+3. From the project directory, run:
+
+```bash
+mvn compile exec:java
+```
+
+`pom.xml` contains the build settings and PostgreSQL JDBC dependency.
