@@ -8,6 +8,7 @@ final class FantasyService {
         try {
             int rosterLimit = lockTeamAndLeague(db, teamId);
             checkRosterSpace(db, teamId, playerId, rosterLimit);
+            checkPlayerFreeInLeague(db, teamId, playerId);
 
             String rosterSql = "INSERT INTO roster_slot (team_id, player_id, date_added) VALUES (?, ?, ?)";
             try (PreparedStatement statement = Database.prepare(db, rosterSql,
@@ -72,6 +73,20 @@ final class FantasyService {
         if (activePlayers >= rosterLimit) {
             throw new IllegalArgumentException(
                     "The roster is full. Drop a player or increase the league's roster limit.");
+        }
+    }
+
+    // Business rule: a player can be on at most one active team per league.
+    private static void checkPlayerFreeInLeague(Connection db, long teamId, long playerId) throws SQLException {
+        String sql = "SELECT ft.team_name FROM roster_slot r JOIN fantasy_team ft ON ft.team_id=r.team_id "
+                + "WHERE r.player_id=? AND r.date_dropped IS NULL AND r.team_id<>? "
+                + "AND ft.league_id=(SELECT league_id FROM fantasy_team WHERE team_id=?)";
+        try (PreparedStatement statement = Database.prepare(db, sql, playerId, teamId, teamId);
+                ResultSet results = statement.executeQuery()) {
+            if (results.next()) {
+                throw new IllegalArgumentException("This player is already on "
+                        + results.getString("team_name") + " in this league. Drop them there first.");
+            }
         }
     }
 
