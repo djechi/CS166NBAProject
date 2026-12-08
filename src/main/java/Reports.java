@@ -22,7 +22,7 @@ final class Reports {
 
     static final List<Report> ALL = List.of(
             new Report("Season scoring leaders",
-                    "Ranks players by average points per game (at least five recorded games). Ties share a rank.",
+                    "Ranks players by average points per game (at least five games played). Ties share a rank.",
                     false, """
                     SELECT DENSE_RANK() OVER (ORDER BY AVG(s.points) DESC) AS rank,
                            p.name AS player, t.name AS nba_team, COUNT(s.points) AS games,
@@ -30,17 +30,17 @@ final class Reports {
                            ROUND(AVG(s.rebounds),2) AS rebounds_per_game, ROUND(AVG(s.assists),2) AS assists_per_game
                     FROM player_game_stat s JOIN player p USING(player_id)
                     JOIN nba_team t USING(nba_team_id) JOIN game g USING(game_id)
-                    WHERE g.season=? GROUP BY p.player_id,t.name
+                    WHERE g.season=? AND s.fga > 0 GROUP BY p.player_id,t.name
                     HAVING COUNT(s.points)>=5 ORDER BY AVG(s.points) DESC,p.name LIMIT 100
                     """),
             new Report("Above-average scorers",
-                    "Players whose season scoring average is above the average of all player-game point totals.",
+                    "Players whose season scoring average is above the average across all games played.",
                     false, """
                     SELECT p.name AS player, COUNT(s.points) AS games, ROUND(AVG(s.points),2) AS points_per_game
                     FROM player p JOIN player_game_stat s USING(player_id) JOIN game g USING(game_id)
-                    WHERE g.season=? GROUP BY p.player_id
+                    WHERE g.season=? AND s.fga > 0 GROUP BY p.player_id
                     HAVING AVG(s.points) > (SELECT AVG(s2.points) FROM player_game_stat s2
-                        JOIN game g2 USING(game_id) WHERE g2.season=?)
+                        JOIN game g2 USING(game_id) WHERE g2.season=? AND s2.fga > 0)
                     ORDER BY points_per_game DESC,p.name LIMIT 100
                     """),
             new Report("Consistent double-digit scorers",
