@@ -4,33 +4,33 @@
 \pset pager off
 
 -- 01 · Season scoring leaders
--- Ranks players by average points per game, with at least five recorded games. Ties share a rank.
+-- Ranks players by average points per game, with at least five games played (fga > 0 skips did-not-play rows). Ties share a rank.
 SELECT DENSE_RANK() OVER (ORDER BY AVG(s.points) DESC) AS rank,
        p.name AS player, t.name AS nba_team, COUNT(s.points) AS games,
        ROUND(AVG(s.points),2) AS points_per_game,
        ROUND(AVG(s.rebounds),2) AS rebounds_per_game, ROUND(AVG(s.assists),2) AS assists_per_game
 FROM player_game_stat s JOIN player p USING(player_id)
 JOIN nba_team t USING(nba_team_id) JOIN game g USING(game_id)
-WHERE g.season=:season GROUP BY p.player_id,t.name
+WHERE g.season=:season AND s.fga > 0 GROUP BY p.player_id,t.name
 HAVING COUNT(s.points)>=5 ORDER BY AVG(s.points) DESC,p.name LIMIT 100;
 
 -- 02 · Above-average scorers
--- Players whose season average exceeds the season average across all recorded player-game point totals (not an average of player averages).
+-- Players whose season average exceeds the season average across all games played (fga > 0), not an average of player averages.
 SELECT p.name AS player, COUNT(s.points) AS games, ROUND(AVG(s.points),2) AS points_per_game
 FROM player p JOIN player_game_stat s USING(player_id) JOIN game g USING(game_id)
-WHERE g.season=:season GROUP BY p.player_id
+WHERE g.season=:season AND s.fga > 0 GROUP BY p.player_id
 HAVING AVG(s.points) > (SELECT AVG(s2.points) FROM player_game_stat s2
-    JOIN game g2 USING(game_id) WHERE g2.season=:season)
+    JOIN game g2 USING(game_id) WHERE g2.season=:season AND s2.fga > 0)
 ORDER BY points_per_game DESC,p.name LIMIT 100;
 
 -- 03 · Consistent double-digit scorers
--- At least five appearances; every recorded appearance in the season has a known point total of 10 or more. NOT EXISTS expresses the all-games condition.
+-- At least five appearances; in every game played (fga > 0) the player scored 10 or more. Rows with fga = 0 are mostly did-not-play rows. NOT EXISTS expresses the all-games condition.
 SELECT p.name AS player, COUNT(*) AS appearances, MIN(s.points) AS lowest_points,
        ROUND(AVG(s.points),2) AS points_per_game
 FROM player p JOIN player_game_stat s USING(player_id) JOIN game g USING(game_id)
-WHERE g.season=:season AND NOT EXISTS (
+WHERE g.season=:season AND s.fga > 0 AND NOT EXISTS (
     SELECT 1 FROM player_game_stat bad JOIN game bg USING(game_id)
-    WHERE bad.player_id=p.player_id AND bg.season=:season AND (bad.points IS NULL OR bad.points<10))
+    WHERE bad.player_id=p.player_id AND bg.season=:season AND bad.fga > 0 AND (bad.points IS NULL OR bad.points<10))
 GROUP BY p.player_id HAVING COUNT(*)>=5 ORDER BY points_per_game DESC,p.name;
 
 -- 04 · NBA team home/away records
