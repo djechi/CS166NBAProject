@@ -2,6 +2,9 @@
 -- both queries use EXPLAIN ANALYZE before/after creating its index
 -- run after loading database \i indexing_analysis.sql
 
+-- update table stats so planner's row estimates are accurate
+ANALYZE;
+
 -- query 1: Game box score (menu option 6). Filters player_game_stat (46k rows) by game_id
 -- run box score query on game 500, time it without index (full table scan)
 -- without index:
@@ -31,7 +34,7 @@ JOIN nba_team a ON a.nba_team_id=g.away_team_id
 WHERE g.season=2024 ORDER BY g.game_date DESC,g.game_id DESC LIMIT 20;
 
 -- creates index on (season, game_date) so games are already in date order
--- reads 20 newest games straight from the index, no full scan, no sort
+-- reads 20 newest games straight from the index, no full scan, small sort to break date ties
 -- with index:
 CREATE INDEX game_season_date_idx ON game (season, game_date);
 EXPLAIN ANALYZE
