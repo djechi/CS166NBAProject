@@ -24,13 +24,13 @@ HAVING AVG(s.points) > (SELECT AVG(s2.points) FROM player_game_stat s2
 ORDER BY points_per_game DESC,p.name LIMIT 100;
 
 -- 03 · Consistent double-digit scorers
--- At least five appearances; every recorded appearance in the season has a known point total of 10 or more. NOT EXISTS expresses the all-games condition.
+-- At least five appearances; in every game played (fga > 0) the player scored 10 or more. Rows with fga = 0 are mostly did-not-play rows. NOT EXISTS expresses the all-games condition.
 SELECT p.name AS player, COUNT(*) AS appearances, MIN(s.points) AS lowest_points,
        ROUND(AVG(s.points),2) AS points_per_game
 FROM player p JOIN player_game_stat s USING(player_id) JOIN game g USING(game_id)
-WHERE g.season=:season AND NOT EXISTS (
+WHERE g.season=:season AND s.fga > 0 AND NOT EXISTS (
     SELECT 1 FROM player_game_stat bad JOIN game bg USING(game_id)
-    WHERE bad.player_id=p.player_id AND bg.season=:season AND (bad.points IS NULL OR bad.points<10))
+    WHERE bad.player_id=p.player_id AND bg.season=:season AND bad.fga > 0 AND (bad.points IS NULL OR bad.points<10))
 GROUP BY p.player_id HAVING COUNT(*)>=5 ORDER BY points_per_game DESC,p.name;
 
 -- 04 · NBA team home/away records
