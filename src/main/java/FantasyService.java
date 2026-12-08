@@ -36,7 +36,7 @@ final class FantasyService {
             leagueId = results.getLong("league_id");
         }
 
-        // Lock the league while checking roster capacity.
+        // Serialize additions within a league while checking capacity and player availability.
         int rosterLimit;
         String leagueSql = "SELECT max_roster_size FROM league WHERE league_id=? FOR UPDATE";
         try (PreparedStatement statement = Database.prepare(db, leagueSql, leagueId);
@@ -58,14 +58,27 @@ final class FantasyService {
 
     private static void checkRosterSpace(Connection db, long teamId, long playerId,
             int rosterLimit) throws SQLException {
+        String availabilitySql = "SELECT ft.team_id, ft.team_name FROM roster_slot r "
+                + "JOIN fantasy_team ft ON ft.team_id=r.team_id "
+                + "WHERE ft.league_id=(SELECT league_id FROM fantasy_team WHERE team_id=?) "
+                + "AND r.player_id=? AND r.date_dropped IS NULL LIMIT 1";
+        try (PreparedStatement statement = Database.prepare(db, availabilitySql, teamId, playerId);
+                ResultSet results = statement.executeQuery()) {
+            if (results.next()) {
+                if (results.getLong("team_id") == teamId) {
+                    throw new IllegalArgumentException("This player is already on the team's active roster.");
+                }
+                throw new IllegalArgumentException("This player is already on the active roster of "
+                        + results.getString("team_name")
+                        + " in this league. Drop the player from that team before adding them here.");
+            }
+        }
+
         String sql = "SELECT player_id FROM roster_slot WHERE team_id=? AND date_dropped IS NULL";
         int activePlayers = 0;
         try (PreparedStatement statement = Database.prepare(db, sql, teamId);
                 ResultSet results = statement.executeQuery()) {
             while (results.next()) {
-                if (results.getLong("player_id") == playerId) {
-                    throw new IllegalArgumentException("This player is already on the team's active roster.");
-                }
                 activePlayers++;
             }
         }

@@ -291,10 +291,11 @@ public class NBAExplorer {
     }
 
     private void showRoster(Connection db, long teamId) throws SQLException {
+        System.out.println("Active roster:");
         printRows(Database.query(db, "SELECT r.roster_slot_id,p.name AS player,p.position,"
-                + "r.date_added,r.date_dropped FROM roster_slot r JOIN player p USING(player_id) "
-                + "WHERE r.team_id=? ORDER BY r.date_dropped NULLS FIRST,p.name LIMIT 100", teamId));
-        System.out.println("An active membership has a NULL drop date.");
+                + "r.date_added FROM roster_slot r JOIN player p USING(player_id) "
+                + "WHERE r.team_id=? AND r.date_dropped IS NULL ORDER BY p.name LIMIT 100", teamId));
+        System.out.println("Use View history to see past additions and drops.");
     }
 
     private void runReport(Connection db) throws IOException, SQLException {

@@ -45,5 +45,9 @@ The application uses a Java text interface and JDBC to connect to PostgreSQL.
 ```bash
 mvn compile exec:java
 ```
+Note: if having troubles trying to compile, try:
+```bash
+mvn clean compile exec:java
+```
 
 `pom.xml` contains the build settings and PostgreSQL JDBC dependency.
