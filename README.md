@@ -15,7 +15,7 @@ Fantasy NBA project using 2024-25 NBA data and synthetic fantasy-league data.
 ## Fantasy sample data
 
 [`fantasy_sample_data.sql`](./fantasy_sample_data.sql) inserts a small, synthetic fantasy league for demonstration. Run it after creating the schema and loading NBA player data;
-it requires at least three players and is safe to rerun.
+it requires at least eleven players and is safe to rerun.
 
 ## Connect to the database
 
@@ -34,6 +34,14 @@ psql "postgresql://<role>@<direct-host>/<dbname>?sslmode=require" -W
 BALLDONTLIE API (https://balldontlie.io), exported from the project database.
 No API key or API access is needed to load these records. The fantasy data is synthetic.
 
+To build the database from scratch, run these in order on an empty PostgreSQL database:
+```bash
+psql "<connection string>" -f schema.sql
+psql "<connection string>" -f nba_sample_data.sql
+psql "<connection string>" -f fantasy_sample_data.sql
+```
+
+
 ## Run the application
 
 The application uses a Java text interface and JDBC to connect to PostgreSQL.
@@ -51,3 +59,8 @@ mvn clean compile exec:java
 ```
 
 `pom.xml` contains the build settings and PostgreSQL JDBC dependency.
+
+## Queries and indexing analysis
+
+- `queries.sql`: the 7 report queries (also in app's Reports menu). Run with `psql "<connection string>" -v season=2024 -v league_id=<id> -f queries.sql`
+- `indexing_analysis.sql`: compares two queries with and without their indexes using `EXPLAIN ANALYZE`. Run as the table owner, since it drops and recreates indexes.
